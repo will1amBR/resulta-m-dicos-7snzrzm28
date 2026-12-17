@@ -52,6 +52,16 @@ routerAdd(
       return e.badRequestError('Somente cadastros de médicos podem ser revisados aqui.')
     }
 
+    // Somente admin/superuser revisam médicos de qualquer clínica; os demais precisam
+    // ser da mesma clínica do médico alvo.
+    if (!(isSuperuser || roleVal === 'admin')) {
+      const myClinic = (authRecord.get('clinic_address') || '').toString().trim()
+      const targetClinic = (record.get('clinic_address') || '').toString().trim()
+      if (!myClinic || myClinic !== targetClinic) {
+        return e.forbiddenError('Somente usuários da mesma clínica podem revisar este cadastro.')
+      }
+    }
+
     if (record.getBool('council_approved') && action === 'approve') {
       return e.json(200, { success: true, already_approved: true })
     }

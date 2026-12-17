@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-23T15:47:08.470Z",
+  "generatedAt": "2026-12-17T05:26:27.788Z",
   "collections": [
     {
       "name": "users",
@@ -159,8 +159,8 @@
       "name": "patients",
       "type": "base",
       "apiRules": {
-        "list": "",
-        "view": "",
+        "list": "@request.auth.id != '' && (@request.auth.role = 'doctor' || @request.auth.role = 'clinic' || @request.auth.role = 'admin')",
+        "view": "@request.auth.id != '' && (@request.auth.role = 'doctor' || @request.auth.role = 'clinic' || @request.auth.role = 'admin')",
         "create": "@request.auth.id != ''",
         "update": "@request.auth.id != ''",
         "delete": "@request.auth.id != ''"
@@ -1183,8 +1183,8 @@
       "name": "lab_results",
       "type": "base",
       "apiRules": {
-        "list": "",
-        "view": "",
+        "list": "@request.auth.id != '' && (@request.auth.role = 'doctor' || @request.auth.role = 'clinic' || @request.auth.role = 'admin')",
+        "view": "@request.auth.id != '' && (@request.auth.role = 'doctor' || @request.auth.role = 'clinic' || @request.auth.role = 'admin')",
         "create": "@request.auth.id != ''",
         "update": "@request.auth.id != ''",
         "delete": "@request.auth.id != ''"

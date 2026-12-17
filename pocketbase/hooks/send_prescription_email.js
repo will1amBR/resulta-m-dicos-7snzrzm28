@@ -14,6 +14,24 @@ routerAdd(
       return e.badRequestError('E-mail do destinatário é obrigatório')
     }
 
+    // Verificação de autorização ANTES de enviar o e-mail ou alterar a prescrição.
+    let prescRecord = null
+    if (prescriptionId) {
+      const authRole = (e.auth.get('role') || '').toString().toLowerCase()
+      const isPrivileged = e.hasSuperuserAuth() || authRole === 'admin' || authRole === 'clinic'
+      try {
+        prescRecord = $app.findRecordById('prescriptions', prescriptionId)
+      } catch (_) {
+        return e.notFoundError('Prescrição não encontrada.')
+      }
+      const ownerId = (prescRecord.get('doctor_id') || '').toString()
+      if (!isPrivileged && ownerId !== e.auth.id) {
+        return e.forbiddenError(
+          'Apenas o médico responsável, a clínica ou o admin podem enviar esta receita.',
+        )
+      }
+    }
+
     let medsListHtml = ''
     let medsListText = ''
     for (var i = 0; i < medications.length; i++) {
@@ -104,10 +122,9 @@ routerAdd(
       mailErrorMsg = err ? err.toString() : 'SMTP não configurado'
     }
 
-    // If prescriptionId provided, update the status in database
-    if (prescriptionId) {
+    // Atualiza o status da prescrição já verificada acima
+    if (prescRecord) {
       try {
-        const prescRecord = $app.findRecordById('prescriptions', prescriptionId)
         prescRecord.set('status', 'enviada')
         prescRecord.set('sent_via', 'email')
         prescRecord.set('sent_at', new Date().toISOString())
